@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-single/
+*.log
+
+# Android build files
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/local.properties
+
+# Signing keys and credentials
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local backups and generated files
+capacitor.config.ts.bak
+*.tsbuildinfo
+
+# Generated files, local configuration and signing credentials
+coverage/
+android/app/src/main/assets/
+*.iml
+*.pfx
+android/.kotlin/

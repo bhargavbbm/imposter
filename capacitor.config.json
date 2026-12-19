@@ -1,0 +1,9 @@
+{
+"appId": "party.imposter.app",
+  "appName": "Imposter",
+  "webDir": "dist",
+  "backgroundColor": "#16122B",
+  "android": {
+    "allowMixedContent": false
+  }
+}

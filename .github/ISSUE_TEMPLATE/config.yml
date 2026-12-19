@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/bhargavbbm/imposter/security/advisories/new
+    about: Please report security problems privately.
+  - name: Download Imposter
+    url: https://github.com/bhargavbbm/imposter/releases/latest
+    about: The latest Android release.

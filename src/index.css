@@ -1,0 +1,311 @@
+@import 'tailwindcss';
+
+/*
+ * Imposter design system
+ * Indigo night base, festival colour-blocks for roles, marigold for actions.
+ * One typeface (Anek Latin, variable weight + width): width is the expressive axis.
+ */
+
+@font-face {
+  font-family: 'Anek';
+  src: url('./assets/fonts/anek.woff2') format('woff2-variations');
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Anek', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-marigold: #ffb224;
+  --color-marigold-ink: #2a1a00;
+  --color-teal: #19c6b1;
+  --color-pink: #ff4f8b;
+  --color-chalk: var(--chalk);
+  --color-danger: var(--danger);
+  --color-violet: #8e6bff;
+  --color-amber: #ffb224;
+  --color-sky: #4cb4ff;
+  --color-lime: #a8e04a;
+  --color-coral: #ff7a59;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+
+  --radius-card: 22px;
+  --radius-hero: 32px;
+  --radius-field: 14px;
+
+  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --bg: #f3f1fa;
+  --surface: #ffffff;
+  --raised: #ebe7f6;
+  --line: rgb(27 23 51 / 0.09);
+  --ink: #1b1733;
+  --muted: #5e5880;
+  --faint: #8e88ab;
+  --shadow: 0 1px 0 rgb(27 23 51 / 0.04), 0 8px 24px -12px rgb(27 23 51 / 0.18);
+  --chalk: #d9d4ec;
+  --danger: #c8124f;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #16122b;
+  --surface: #211c3d;
+  --raised: #2c2650;
+  --line: rgb(255 255 255 / 0.08);
+  --ink: #f4f1ff;
+  --muted: #a7a1c8;
+  --faint: #716b96;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -14px rgb(0 0 0 / 0.6);
+  --chalk: #e9e6f5;
+  --danger: #ff6b9c;
+  color-scheme: dark;
+}
+
+@layer base {
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 450;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--color-marigold);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+}
+
+/* ---------- Type ---------- */
+
+.t-wordmark {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+}
+.t-display {
+  font-stretch: 122%;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+.t-title {
+  font-stretch: 112%;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.t-label {
+  font-stretch: 105%;
+  font-weight: 640;
+  letter-spacing: -0.005em;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Surfaces ---------- */
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+
+.pressable {
+  transition: transform 160ms var(--ease-out), background-color 160ms, opacity 160ms;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.965);
+}
+.pressable:disabled {
+  opacity: 0.45;
+}
+
+/* Role colour blocks */
+.role-teal { --role: var(--color-teal); --role-ink: #002b26; }
+.role-pink { --role: var(--color-pink); --role-ink: #3a0016; }
+.role-chalk { --role: var(--color-chalk); --role-ink: #1b1733; }
+.role-violet { --role: var(--color-violet); --role-ink: #ffffff; }
+.role-amber { --role: var(--color-amber); --role-ink: #2a1a00; }
+.role-sky { --role: var(--color-sky); --role-ink: #00203a; }
+.role-lime { --role: var(--color-lime); --role-ink: #172600; }
+.role-coral { --role: var(--color-coral); --role-ink: #3a0e00; }
+
+.role-secret { --role: var(--ink); --role-ink: var(--bg); }
+
+.bg-role { background-color: var(--role); color: var(--role-ink); }
+.text-role { color: var(--role-text, var(--role)); }
+.chip-on-role { background: color-mix(in srgb, currentColor 14%, transparent); }
+
+/* Role colours used as text need more contrast on the light background. */
+:root:not(.dark) .role-teal { --role-text: #08806f; }
+:root:not(.dark) .role-pink { --role-text: #c8124f; }
+:root:not(.dark) .role-violet { --role-text: #5b37d6; }
+:root:not(.dark) .role-amber { --role-text: #a86500; }
+:root:not(.dark) .role-sky { --role-text: #0b6fb8; }
+:root:not(.dark) .role-lime { --role-text: #4a7a00; }
+:root:not(.dark) .role-coral { --role-text: #c4401c; }
+:root:not(.dark) .role-chalk { --role-text: #5e5880; }
+.ring-role { box-shadow: 0 0 0 2px var(--role); }
+
+/* ---------- Motion ---------- */
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes screen-back {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop {
+  0% { transform: scale(0.85); opacity: 0; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(255 178 36 / 0.55); }
+  100% { box-shadow: 0 0 0 18px rgb(255 178 36 / 0); }
+}
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -20px, 0) rotate(0); opacity: 1; }
+  100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: 0.9; }
+}
+
+/*
+ * Entrance animations fill "backwards" only: they look the same, but once finished no transform or filter
+ * stays applied. A lingering transform would make the element the containing block (and stacking context)
+ * for every position:fixed descendant, which misplaces sheets and bottom action bars.
+ */
+.anim-screen { animation: screen-in 320ms var(--ease-out) backwards; }
+.anim-back { animation: screen-back 260ms var(--ease-out) backwards; }
+.anim-sheet { animation: sheet-up 340ms var(--ease-out) backwards; }
+.anim-fade { animation: fade-in 220ms ease-out backwards; }
+.anim-pop { animation: pop 420ms var(--ease-spring) backwards; }
+.anim-word { animation: word-in 380ms var(--ease-out) backwards; }
+.anim-wobble { animation: wobble 500ms ease-in-out; }
+.anim-pulse { animation: pulse-ring 1.6s ease-out infinite; }
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- Misc ---------- */
+
+.scroll-area {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.safe-top { padding-top: max(env(safe-area-inset-top), 0px); }
+
+/*
+ * Bottom sheets fill the space between the top of the window and the bottom navigation (--nav-h is
+ * published by the tab bar; 0 when it is hidden). Sizing from that box instead of vh keeps the sheet
+ * inside the visible area at any zoom level, in embedded frames and under mobile browser toolbars.
+ */
+.sheet-layer {
+  position: fixed;
+  inset: 0 0 var(--nav-h, 0px) 0;
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+.sheet-panel {
+  max-height: 100%;
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - var(--nav-h, 0px)));
+}
+@media (min-width: 640px) {
+  .sheet-layer { padding: 24px; }
+}
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+
+/* Subtle woven pattern used behind the reveal hand-off, so a glance from across the table shows nothing. */
+.weave {
+  background-image:
+    radial-gradient(circle at 25% 25%, rgb(255 255 255 / 0.06) 1.5px, transparent 2px),
+    radial-gradient(circle at 75% 75%, rgb(255 255 255 / 0.06) 1.5px, transparent 2px);
+  background-size: 18px 18px;
+}
+
+@layer base {
+  input[type='range'] {
+    accent-color: var(--color-marigold);
+  }
+  textarea {
+    resize: vertical;
+  }
+}

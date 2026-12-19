@@ -1,0 +1,110 @@
+name: Release check
+
+# Checks the APK attached to a GitHub release. It never builds, signs, uploads or changes a release:
+# the release APK is built and signed on the maintainer's own computer, and the signing key never leaves it.
+#
+# Run it by hand on a draft release before publishing (Actions → Release check → Run workflow, enter the tag),
+# and it runs again by itself when a release is published.
+#
+# One-time setup: Settings → Secrets and variables → Actions → Variables → New repository variable
+#   RELEASE_CERT_SHA256 = the SHA-256 fingerprint of the release signing certificate (public, not a secret).
+#   Get it with: apksigner verify --print-certs Imposter-vX.Y.Z.apk
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to check, for example v1.0.0
+        required: true
+
+# Write access is needed only so that the job can see draft releases; the job makes no changes.
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      EXPECTED_CERT: ${{ vars.RELEASE_CERT_SHA256 }}
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check the tag matches the app version
+        run: node scripts/check-version.mjs "$TAG"
+
+      - name: Download the release assets
+        run: |
+          mkdir release-assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release-assets
+          ls -l release-assets
+
+      - name: Check asset names
+        run: |
+          VERSION="${TAG#v}"
+          APK="Imposter-v${VERSION}.apk"
+          cd release-assets
+          test -s "$APK" || { echo "::error::$APK is not attached to $TAG."; exit 1; }
+          test -s "$APK.sha256" || { echo "::error::$APK.sha256 is not attached to $TAG."; exit 1; }
+          if ls | grep -Ei '(debug|unsigned|unaligned)' ; then
+            echo "::error::Debug or unsigned files must not be attached to a release."; exit 1
+          fi
+          if [ "$(ls *.apk | wc -l)" -ne 1 ]; then
+            echo "::error::Attach exactly one APK so the in-app updater can't pick the wrong one."; exit 1
+          fi
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - name: Check the SHA-256 checksum
+        run: |
+          cd release-assets
+          sha256sum -c "$APK.sha256"
+          echo "SHA256=$(sha256sum "$APK" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Install Android build tools
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "build-tools;36.0.0" > /dev/null
+
+      - name: Check package, version and signature
+        run: |
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          FILE="release-assets/$APK"
+          VERSION="${TAG#v}"
+          CODE="$(grep -E '^\s*versionCode\s+[0-9]+' android/app/build.gradle | grep -oE '[0-9]+')"
+          "$TOOLS/aapt2" dump badging "$FILE" > badging.txt
+          grep -q "package: name='party.imposter.app' versionCode='$CODE' versionName='$VERSION'" badging.txt \
+            || { echo "::error::The APK's package, versionCode or versionName doesn't match the source at $TAG."; head -1 badging.txt; exit 1; }
+          if grep -q "application-debuggable" badging.txt; then echo "::error::This is a debuggable build, not a release build."; exit 1; fi
+          "$TOOLS/apksigner" verify --verbose --print-certs "$FILE" > signature.txt
+          cat signature.txt
+          CERT="$(grep -m1 'Signer #1 certificate SHA-256 digest' signature.txt | awk -F': ' '{print $2}' | tr -d ': ' | tr 'A-F' 'a-f')"
+          echo "CERT=$CERT" >> "$GITHUB_ENV"
+          if grep -q "CN=Android Debug" signature.txt; then echo "::error::The APK is signed with a debug key."; exit 1; fi
+          if [ -z "$EXPECTED_CERT" ]; then
+            echo "::error::Set the RELEASE_CERT_SHA256 repository variable to the release certificate's fingerprint ($CERT if this APK is signed with your release key)."; exit 1
+          fi
+          if [ "$CERT" != "$(echo "$EXPECTED_CERT" | tr -d ': ' | tr 'A-F' 'a-f')" ]; then
+            echo "::error::The APK is signed with a different certificate from the release key. Android won't install it over earlier versions."; exit 1
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### $TAG"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| APK | ${APK:-not found} |"
+            echo "| SHA-256 | \`${SHA256:-not checked}\` |"
+            echo "| Signing certificate SHA-256 | \`${CERT:-not checked}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"

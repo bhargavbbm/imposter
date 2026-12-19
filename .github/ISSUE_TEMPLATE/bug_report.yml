@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in Imposter doesn't work as it should.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Imposter version
+      description: Settings → About Imposter shows it.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where do you use Imposter?
+      options:
+        - Android app (APK from GitHub Releases)
+        - Web app in a phone browser
+        - Web app in a desktop browser
+        - Installed web app (PWA)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version or browser
+      placeholder: Pixel 7, Android 15 / Chrome 131 on Windows
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened?
+      description: The steps that lead to the problem, what you expected, and what happened instead.
+      placeholder: |
+        1. Start a Classic game with 5 players
+        2. ...
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Please don't attach backup files or screenshots that show other people's names unless they agreed. For security problems, use SECURITY.md instead of an issue.
