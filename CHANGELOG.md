@@ -2,7 +2,7 @@
 
 All notable changes to Imposter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org). Android builds are published on [GitHub Releases](https://github.com/bhargavbbm/imposter/releases).
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-19
 
 First public release. Android `versionName` 1.0.0, `versionCode` 1, application ID `party.imposter.app`.
 
